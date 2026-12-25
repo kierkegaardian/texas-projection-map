@@ -1,0 +1,8 @@
+{
+  "appId": "com.texasprojection.app",
+  "appName": "Texas Projection",
+  "webDir": "www",
+  "server": {
+    "cleartext": true
+  }
+}

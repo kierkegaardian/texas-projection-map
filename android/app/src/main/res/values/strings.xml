@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Texas Projection</string>
+    <string name="title_activity_main">Texas Projection</string>
+    <string name="package_name">com.texasprojection.app</string>
+    <string name="custom_url_scheme">com.texasprojection.app</string>
+</resources>

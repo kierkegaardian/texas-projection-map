@@ -1,0 +1,39 @@
+/* Stable disclosure headers keep map space available on short screens. */
+#view-notice.map-panel, #stats.map-panel { padding: 0; }
+.map-panel-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.map-panel-toggle::after { content: '−'; flex: none; }
+.map-panel-toggle[aria-expanded="false"]::after { content: '+'; }
+.map-panel-toggle.notice-warning { color: #f7bf65; }
+.map-panel-toggle:focus-visible { outline: 2px solid #f1c27d; outline-offset: -3px; }
+.map-panel-content { min-height: 0; flex: 0 1 auto; padding: 0 10px 10px; overflow: auto; }
+.map-panel-content[hidden] { display: none; }
+#view-notice.map-panel { overflow: hidden; flex-direction: column; }
+#view-notice .map-panel-content { max-height: calc(50vh - 120px); }
+#stats .map-panel-content { max-height: min(40vh, 340px); }
+@media (max-width: 1000px) and (max-height: 500px) {
+    #stats.map-panel { min-width: 180px; max-width: min(340px, 48vw); }
+    #view-notice.map-panel:not(.map-panel-collapsed) { max-height: calc(100% - 24px - env(safe-area-inset-top, 0px)); }
+    #view-notice .map-panel-content { max-height: none; }
+    #stats .map-panel-content { max-height: 35vh; }
+    #quiz-hud { width: min(60vw, 520px); }
+}
+
+body[data-view-mode="topo3d"] #hover-info,
+body[data-view-mode="topo3d"] #pin-info { display: none; }

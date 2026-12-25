@@ -1,0 +1,11 @@
+{
+  "current": {
+    "temperature_2m": 22.3,
+    "wind_speed_10m": 8.5,
+    "weather_code": 2
+  },
+  "current_units": {
+    "temperature_2m": "°C",
+    "wind_speed_10m": "km/h"
+  }
+}

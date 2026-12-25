@@ -1,0 +1,20 @@
+{
+  "point": {
+    "properties": {
+      "forecast": "https://api.weather.gov/gridpoints/OKX/33,37/forecast"
+    }
+  },
+  "forecast": {
+    "properties": {
+      "periods": [
+        {
+          "name": "Tonight",
+          "temperature": 54,
+          "temperatureUnit": "F",
+          "windSpeed": "5 mph",
+          "shortForecast": "Partly Cloudy"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Temporary / large datasets and scratch outputs
+data/_junk/
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*~
+
+# Node + Android build artifacts
+node_modules/
+.playwright-web/
+app/build/
+app/.cxx/
+*.keystore
+android/local.properties
+
+# Playwright artifacts
+playwright-report/
+test-results/
+www/

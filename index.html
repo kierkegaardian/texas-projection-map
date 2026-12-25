@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Texas Projection</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="map-panels.css">
+    <script>
+        window.Capacitor = window.Capacitor || {};
+        if (typeof window.Capacitor.triggerEvent !== "function") {
+            window.Capacitor.triggerEvent = function(eventName, target, eventData) {
+                const doc = window.document;
+                const detail = eventData && typeof eventData === "object" ? eventData : {};
+                const event = new CustomEvent(eventName, { detail });
+                if (target === "window") return window.dispatchEvent(event);
+                if (target === "document") return !!(doc && doc.dispatchEvent && doc.dispatchEvent(event));
+                if (doc && typeof target === "string") {
+                    const targetEl = doc.querySelector(target);
+                    if (targetEl && targetEl.dispatchEvent) return targetEl.dispatchEvent(event);
+                }
+                return false;
+            };
+        }
+    </script>
+    <script src="startup.js"></script>
+    <script src="vendor/d3.v7.min.js" defer></script>
+    <script src="country-stats-data.js" defer></script>
+    <script src="custom-cities-data.js" defer></script>
+    <script src="city-data.js" defer></script>
+    <script src="county-data.js" defer></script>
+    <script src="place-search.js" defer></script>
+    <script src="layers-config.js" defer></script>
+    <script src="viewport.js" defer></script>
+    <script src="city-layout.js" defer></script>
+    <script src="line-detail.js" defer></script>
+    <script src="layers-core.js" defer></script>
+    <script src="boundary-hover.js" defer></script>
+    <script src="country-keyboard.js" defer></script>
+    <script src="layers-overlays.js" defer></script>
+    <script src="layers.js" defer></script>
+    <script src="warp-utils.js" defer></script>
+    <script src="warp-geometry.js" defer></script>
+    <script src="warp-invert.js" defer></script>
+    <script src="frame-work.js" defer></script>
+    <script src="warp-mesh.js" defer></script>
+    <script src="warp-projector.js" defer></script>
+    <script src="warp-state.js" defer></script>
+    <script src="projection-jobs.js" defer></script>
+    <script src="feature-registry.js" defer></script>
+    <script src="overlay-projection.js" defer></script>
+    <script src="map-request.js" defer></script>
+    <script src="warp.js" defer></script>
+    <script src="cursor-readout.js" defer></script>
+    <script src="viewport-resize.js" defer></script>
+    <script src="path-cache.js" defer></script>
+    <script src="lesson-setup.js" defer></script>
+    <script src="map-panels.js" defer></script>
+    <script src="compare-divider.js" defer></script>
+    <script src="view-modes.js" defer></script>
+    <script src="raster-layer.js" defer></script>
+    <script src="raster-mesh.js" defer></script>
+    <script src="vector-geometry.js" defer></script>
+    <script src="gpu-program.js" defer></script>
+    <script src="gpu-lines.js" defer></script>
+    <script src="line-layer-renderer.js" defer></script>
+    <script src="gpu-vector.js" defer></script>
+    <script src="map-composition.js" defer></script>
+    <script src="container-boundary.js" defer></script>
+    <script src="gpu-raster.js" defer></script>
+    <script src="topo-3d.js" defer></script>
+    <script src="weather.js" defer></script>
+    <script src="place-labels.js" defer></script>
+    <script src="pin-info.js" defer></script>
+    <script src="quiz-flags-data.js" defer></script>
+    <script src="quiz-flags.js" defer></script>
+    <script src="quiz-geometry.js" defer></script>
+    <script src="quiz.js" defer></script>
+    <script src="shape-picker.js" defer></script>
+    <script src="geodesic-geometry.js" defer></script>
+    <script src="geodesic-tools.js" defer></script>
+    <script src="ui.js" defer></script>
+    <script src="learning-content.js" defer></script>
+    <script src="learning-storage.js" defer></script>
+    <script src="learning-backup.js" defer></script>
+    <script src="learning-profiles.js" defer></script>
+    <script src="learning-profile-ui.js" defer></script>
+    <script src="learning-backup-ui.js" defer></script>
+    <script src="learning-worksheet-share.js" defer></script>
+    <script src="learning-worksheet.js" defer></script>
+    <script src="learning-ui.js" defer></script>
+    <script src="map-share-state.js" defer></script>
+    <script src="map-export.js" defer></script>
+    <script src="help-tips.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div id="sidebar">
+        <button id="sidebar-close-btn" type="button" class="secondary" aria-label="Close menu">Close</button>
+        <h1 id="main-title">The Texas Projection</h1>
+        <p id="sub-title">Use a silly Texas map to learn what projections change.</p>
+
+        <div class="control-section" id="learning-section">
+            <h3>Start Here</h3>
+            <p class="section-intro">Start with a short lesson. Each one sets up the map for you.</p>
+            <div class="learner-profile-panel">
+                <label for="learner-profile-select">Learner</label>
+                <div class="learner-profile-row">
+                    <select id="learner-profile-select" aria-label="Active learner"></select>
+                </div>
+                <div class="learner-profile-management-actions">
+                    <button id="learner-profile-create-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="learner-profile-form">Add</button>
+                    <button id="learner-profile-rename-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="learner-profile-form">Rename</button>
+                    <button id="learner-profile-delete-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="learner-profile-delete-confirm">Delete</button>
+                </div>
+                <div class="learner-profile-local-note">Profiles and learning records stay on this device.</div>
+                <form id="learner-profile-form" class="learner-profile-form" hidden>
+                    <label id="learner-profile-form-label" for="learner-profile-name">Learner name</label>
+                    <input id="learner-profile-name" type="text" maxlength="40" autocomplete="off" required>
+                    <div class="learner-profile-actions">
+                        <button id="learner-profile-submit" type="submit">Create</button>
+                        <button id="learner-profile-form-cancel" type="button" class="secondary">Cancel</button>
+                    </div>
+                </form>
+                <div id="learner-profile-delete-confirm" class="learner-profile-form" role="group" aria-label="Delete learner confirmation" hidden>
+                    <div id="learner-profile-delete-message" class="learner-profile-delete-message"></div>
+                    <div class="learner-profile-actions">
+                        <button id="learner-profile-delete-submit" type="button" class="danger">Delete learner</button>
+                        <button id="learner-profile-delete-cancel" type="button" class="secondary">Cancel</button>
+                    </div>
+                </div>
+                <div id="learner-profile-status" class="learner-profile-status" role="status" aria-live="polite"></div>
+                <div class="learner-profile-management-actions">
+                    <button id="learner-backup-export" type="button" class="secondary">Back up learners</button>
+                    <button id="learner-backup-import" type="button" class="secondary">Import backup</button>
+                    <input id="learner-backup-file" type="file" accept=".json,application/json" hidden>
+                </div>
+                <div id="learner-backup-preview" class="learner-profile-form" hidden>
+                    <div id="learner-backup-preview-text"></div>
+                    <div class="learner-profile-actions">
+                        <button id="learner-backup-confirm" type="button">Add learners</button>
+                        <button id="learner-backup-cancel" type="button" class="secondary">Cancel</button>
+                    </div>
+                </div>
+                <div id="learner-backup-status" role="status" aria-live="polite"></div>
+            </div>
+            <div id="learning-progress" class="learning-progress"></div>
+            <div id="learning-current" class="learning-current"></div>
+            <div id="learning-cards" class="learning-cards"></div>
+            <button id="learning-return-btn" type="button" class="secondary hidden">Return to lesson setup</button>
+            <button id="learning-exit-btn" type="button" class="secondary hidden">Leave lesson</button>
+        </div>
+
+        <div class="control-section" id="notebook-section">
+            <h3>Field Notebook</h3>
+            <div id="coords-info">Tap the map to choose a place for your notebook.</div>
+            <div class="control-group">
+                <div id="notebook-current" class="notebook-current">No pinned place yet.</div>
+                <div id="notebook-county-status" class="notebook-county-status" role="status" hidden></div>
+            </div>
+            <div class="control-group">
+                <input type="text" id="notebook-note-input" placeholder="Add a short note about this place...">
+            </div>
+            <button id="notebook-save-btn" type="button" class="secondary" disabled>Save Note</button>
+            <div id="notebook-list" class="notebook-list"></div>
+            <button id="notebook-quiz-start" type="button" class="secondary" disabled>Quiz Saved Pins</button>
+            <button id="notebook-worksheet-open" type="button" class="secondary" disabled>Preview Worksheet</button>
+        </div>
+
+        <div class="control-section" id="search-section">
+            <h3>Search</h3>
+            <input type="text" id="country-search" aria-label="Find a country or city" placeholder="Find a country or city..." list="search-list" aria-describedby="search-status" autocomplete="off">
+            <datalist id="search-list"></datalist>
+            <div id="search-status" role="status"></div>
+            <button id="search-retry" type="button" class="secondary" hidden>Retry city search</button>
+        </div>
+
+        <div class="control-section" id="map-share-section">
+            <h3>Share This Map</h3>
+            <button id="map-copy-link" type="button" class="secondary">Copy map link</button>
+            <button id="map-export-svg" type="button" class="secondary">Export SVG</button>
+            <button id="map-export-png" type="button" class="secondary">Export PNG</button>
+            <input id="map-share-url" type="text" aria-label="Map link" readonly hidden>
+            <div id="map-share-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="control-section" id="quiz-section">
+            <h3>Practice</h3>
+            <div class="control-group">
+                <label>Mode:
+                    <select id="quiz-mode">
+                        <option value="off">Off</option>
+                        <option value="find-country">Find Country (Click)</option>
+                        <option value="find-city">Find City (Click)</option>
+                        <option value="notebook-pins">Saved Pins (Field Notebook)</option>
+                        <option value="flag-country">Flag Battle (Country)</option>
+                        <option value="flag-us-state">Flag Battle (U.S. State)</option>
+                        <option value="county-swap">County Swap (Texas)</option>
+                        <option value="mixed">Geo Gauntlet (Mixed)</option>
+                    </select>
+                </label>
+            </div>
+            <div class="quiz-buttons">
+                <button id="quiz-start">Start</button>
+                <button id="quiz-skip" class="secondary">Skip</button>
+                <button id="quiz-county-retry" type="button" class="secondary" hidden>Retry county data</button>
+                <button id="quiz-city-retry" type="button" class="secondary" hidden>Retry city data</button>
+            </div>
+            <div id="quiz-flag" class="quiz-flag"></div>
+            <div id="quiz-prompt" class="quiz-prompt">Choose a practice mode, then press Start.</div>
+            <div id="quiz-feedback" class="quiz-feedback"></div>
+            <div id="quiz-score" class="quiz-score"></div>
+        </div>
+
+        <div class="control-section" id="layers-section">
+            <h3>Data Layer</h3>
+            <div class="control-group">
+                <label><span class="help-tip" data-tip="Colors countries by data values. Hover a country to see the metric.">Data Layer</span>:
+                    <select id="choropleth-select">
+                        <option value="none">None</option>
+                        <option value="population">Population (est.)</option>
+                        <option value="gdp">GDP (est.)</option>
+                        <option value="gdp_per_capita">GDP per Capita</option>
+                        <option value="precip">Avg Precipitation</option>
+                        <option value="co2_per_capita">CO2 per Capita</option>
+                        <option value="urban_pct">Urban Population %</option>
+                        <option value="forest_pct">Forest Area %</option>
+                        <option value="life_expectancy">Life Expectancy</option>
+                        <option value="internet_users">Internet Users %</option>
+                        <option value="pop_density">Population Density</option>
+                        <option value="land_area">Land Area</option>
+                    </select>
+                </label>
+            </div>
+            <div id="legend" class="legend hidden">
+                <div id="legend-title">Legend</div>
+                <div id="legend-bar"></div>
+                <div class="legend-range">
+                    <span id="legend-min">-</span>
+                    <span id="legend-max">-</span>
+                </div>
+            </div>
+            <div id="legend-note" class="source-note hidden">Source: bundled country stats for comparison. Values are estimates, not live exact figures.</div>
+            <label><input type="checkbox" id="toggle-rivers"> Rivers</label>
+            <label><input type="checkbox" id="toggle-lakes"> Lakes</label>
+            <label><input type="checkbox" id="toggle-roads"> Roads</label>
+            <label><input type="checkbox" id="toggle-cities"> Cities</label>
+            <label><input type="checkbox" id="toggle-peaks"> Peaks</label>
+            <label><input type="checkbox" id="toggle-tx-counties"> Texas Counties (Texas container)</label>
+            <div class="source-note">Texas counties source: bundled Texas county GeoJSON for map comparison.</div>
+        </div>
+
+        <div class="control-section" id="advanced-section" data-default-collapsed-mobile="true">
+            <h3>Advanced Map Controls</h3>
+            <div class="control-subsection">
+                <div class="control-subsection-title">Container Shape</div>
+                <div class="control-group">
+                    <div class="container-picker-row">
+                        <div id="container-current" class="container-current">Texas</div>
+                        <button id="container-picker-btn" type="button" class="secondary">Search Shapes</button>
+                    </div>
+                    <select id="container-select">
+                        <optgroup label="Custom">
+                            <option value="Texas">Texas (Default)</option>
+                        </optgroup>
+                        <optgroup label="US States" id="opt-states"></optgroup>
+                        <optgroup label="Countries" id="opt-countries"></optgroup>
+                    </select>
+                </div>
+                <label><input type="checkbox" id="toggle-click-container"> Enable click-to-select container</label>
+            </div>
+
+            <div class="control-subsection">
+                <div class="control-subsection-title">Visuals</div>
+                <div class="control-group">
+                    <label>Theme:
+                        <select id="theme-select">
+                            <option value="modern">Modern Dark</option>
+                            <option value="vintage">Texas Vintage</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Visual style preset for land and water. Use with data layers for quick comparisons.">Skin</span>:
+                        <select id="skin-select">
+                            <option value="classic">Country Colors</option>
+                            <option value="mono">Mono</option>
+                            <option value="pastel">Pastel</option>
+                            <option value="night">Night Lights</option>
+                            <option value="synthwave">Synthwave</option>
+                            <option value="halloween">Halloween</option>
+                            <option value="christmas">Christmas</option>
+                            <option value="kwanzaa">Kwanzaa</option>
+                            <option value="easter">Easter</option>
+                            <option value="desert">Desert</option>
+                            <option value="ocean">Ocean</option>
+                            <option value="neon">Neon</option>
+                        </select>
+                    </label>
+                </div>
+                <label><input type="checkbox" id="toggle-container" checked> Show Container Border</label>
+                <label><input type="checkbox" id="toggle-clip" checked> Clip to Shape</label>
+                <label><input type="checkbox" id="toggle-grid" checked> Show Grid (Tissot)</label>
+                <label><input type="checkbox" id="toggle-ghost"> Show Original Ghost</label>
+            </div>
+
+            <div class="control-subsection">
+                <div class="control-subsection-title">Views</div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Switch between the learning map, the regular world map, and optional raster views.">View Mode</span>:
+                        <select id="view-mode">
+                            <option value="warped">Texas Map</option>
+                            <option value="flat">World Map</option>
+                            <option value="compare">Compare Maps</option>
+                            <option value="satellite">Satellite (Experimental)</option>
+                            <option value="topo2d">Topography 2D (Experimental)</option>
+                            <option value="topo3d">Topography 3D (Experimental)</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="control-group topo-only">
+                    <label><span class="help-tip" data-tip="Controls vertical exaggeration for the 3D terrain surface.">Relief Exaggeration</span> <span class="value-badge" id="topo-exaggeration-value">1.0</span></label>
+                    <input type="range" id="topo-exaggeration" min="0.4" max="3" step="0.1" value="1">
+                </div>
+                <label><input type="checkbox" id="toggle-weather"> <span class="help-tip" data-tip="Requires internet. Uses NOAA in the U.S. and Open-Meteo elsewhere.">Live Weather</span></label>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Choose a weather provider. NOAA is U.S.-only. Open-Meteo is global.">Weather Provider</span>:
+                        <select id="weather-provider">
+                            <option value="auto">Auto (NOAA → Open-Meteo)</option>
+                            <option value="noaa">NOAA Only (US)</option>
+                            <option value="open-meteo">Open-Meteo Only (Global)</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="source-note">Weather sources: NOAA NWS in the U.S. and Open-Meteo elsewhere.</div>
+            </div>
+
+            <div class="control-subsection">
+                <div class="control-subsection-title">Projection + Warp</div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Choose the world map style before it gets squeezed into Texas.">Base Projection</span>:
+                        <select id="projection-select">
+                            <option value="mercator">Mercator</option>
+                            <option value="equirectangular">Equirectangular</option>
+                            <option value="equal-area">Equal Area</option>
+                            <option value="azimuthal">Azimuthal (Full Globe)</option>
+                            <option value="orthographic">Orthographic (Globe)</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <div class="preset-row" id="projection-presets">
+                        <button type="button" class="secondary preset" data-projection="mercator">Mercator</button>
+                        <button type="button" class="secondary preset" data-projection="equal-area">Equal Area</button>
+                        <button type="button" class="secondary preset" data-projection="azimuthal">Azimuthal</button>
+                        <button type="button" class="secondary preset" data-projection="orthographic">Orthographic</button>
+                    </div>
+                </div>
+                <label><input type="checkbox" id="toggle-heatmap"> <span class="help-tip" data-tip="Shows where the map stretches more or less.">Distortion Heatmap</span></label>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Blends between the flat map and the full Texas map.">Warp Strength</span> <span class="value-badge" id="warp-strength-value">1.00</span></label>
+                    <input type="range" id="warp-strength" min="0" max="1" step="0.01" value="1">
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Pushes content inward or outward from the middle of the Texas shape.">Radial Exponent</span> <span class="value-badge" id="radial-exponent-value">1.00</span></label>
+                    <input type="range" id="radial-exponent" min="0.5" max="2" step="0.01" value="1">
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Switch between the classic warp and a mesh warp for trickier shapes.">Warp Mode</span>:
+                        <select id="warp-mode">
+                            <option value="radial">Radial (Texas)</option>
+                            <option value="mesh">Mesh Warp</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Higher values make the container outline smoother but slower.">Mesh Detail</span> <span class="value-badge" id="mesh-segments-value">96</span></label>
+                    <input type="range" id="mesh-segments" min="24" max="256" step="1" value="96">
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Choose where the North Pole sits before the warp.">Pole Latitude</span> <span class="value-badge" id="pole-lat-value">90</span></label>
+                    <input type="range" id="pole-lat" min="-90" max="90" step="1" value="90">
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Rotate the globe east or west before the warp.">Pole Longitude</span> <span class="value-badge" id="pole-lon-value">0</span></label>
+                    <input type="range" id="pole-lon" min="-180" max="180" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label><span class="help-tip" data-tip="Spin the globe around the chosen pole.">Pole Spin</span> <span class="value-badge" id="pole-spin-value">0</span></label>
+                    <input type="range" id="pole-spin" min="-180" max="180" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="control-subsection" id="geodesic-section">
+                <div class="control-subsection-title">Routes</div>
+                <label><input type="checkbox" id="toggle-geodesic"> Great-circle vs Rhumb</label>
+                <div class="control-group geo-buttons">
+                    <button id="geo-clear" type="button" class="secondary">Clear</button>
+                </div>
+                <div id="geo-readout" class="geo-readout"></div>
+            </div>
+
+            <button id="btn-reset" class="secondary">Reset View</button>
+        </div>
+    </div>
+    <div id="sidebar-backdrop" aria-hidden="true"></div>
+    <div id="learning-storage-status" role="status" aria-live="polite" hidden></div>
+
+    <div id="map-container">
+        <button id="toggle-sidebar-btn">☰</button>
+        <div id="zoom-controls" aria-label="Map zoom controls">
+            <button id="btn-zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button id="btn-zoom-reset" type="button" class="secondary" aria-label="Reset zoom">100%</button>
+            <button id="btn-zoom-out" type="button" aria-label="Zoom out">-</button>
+        </div>
+        <div id="compare-handle" class="compare-handle hidden" role="slider" tabindex="0" aria-label="Comparison split" aria-valuemin="12" aria-valuemax="88" aria-valuenow="50" aria-orientation="horizontal" title="Drag or use arrow keys to compare"></div>
+        <div id="view-notice"></div>
+        <div id="perf-debug" aria-hidden="true"></div>
+        <div id="quiz-hud" aria-live="polite">
+            <div id="quiz-hud-flag" class="quiz-hud-flag"></div>
+            <div id="quiz-hud-prompt" class="quiz-hud-prompt"></div>
+            <div id="quiz-hud-score" class="quiz-hud-score"></div>
+            <div id="quiz-hud-hint" class="quiz-hud-hint"></div>
+        </div>
+        <div id="map">
+            <div id="compare-pane" class="map-pane">
+                <div id="compare-pane-inner" class="map-pane-inner"></div>
+            </div>
+            <div id="warp-pane" class="map-pane">
+                <div id="warp-pane-inner" class="map-pane-inner"></div>
+            </div>
+        </div>
+        <div id="topo-3d"></div>
+        <div id="stats" style="bottom: 20px; right: 20px;">
+            <div id="distortion-metrics"></div>
+            <div id="distortion-cursor"></div>
+            <div id="hover-info">Tap or hover to explore.</div>
+            <div id="pin-info">Tap the map to pin a place.</div>
+        </div>
+    </div>
+    <div id="tooltip"></div>
+
+    <div id="shape-picker" class="modal hidden" aria-hidden="true">
+        <div id="shape-picker-backdrop" class="modal-backdrop"></div>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="shape-picker-title">
+            <div class="modal-header">
+                <div id="shape-picker-title" class="modal-title">Choose Container Shape</div>
+                <button id="shape-picker-close" type="button" class="secondary modal-close">Close</button>
+            </div>
+            <input type="text" id="shape-picker-search" placeholder="Search custom, states, countries..." autocomplete="off">
+            <div id="shape-picker-results" class="picker-results"></div>
+        </div>
+    </div>
+</body>
+</html>

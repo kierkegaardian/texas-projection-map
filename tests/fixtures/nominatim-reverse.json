@@ -1,0 +1,33 @@
+{
+  "us": {
+    "address": {
+      "city": "Austin",
+      "state": "Texas",
+      "state_code": "TX",
+      "postcode": "78701",
+      "country": "United States",
+      "country_code": "us"
+    }
+  },
+  "ca": {
+    "address": {
+      "city": "Ottawa",
+      "state": "Ontario",
+      "state_code": "ON",
+      "postcode": "K1A 0B1",
+      "country": "Canada",
+      "country_code": "ca"
+    }
+  },
+  "other": {
+    "address": {
+      "city": "Paris",
+      "state": "Île-de-France",
+      "country": "France",
+      "country_code": "fr"
+    }
+  },
+  "error": {
+    "error": "Unable to geocode"
+  }
+}
